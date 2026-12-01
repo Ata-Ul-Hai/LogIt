@@ -12,11 +12,11 @@ A4_WIDTH, A4_HEIGHT = A4  # 595.27, 841.89 pts
 
 # Exact coordinates tuned for the OJL journal page (A4 layout)
 FIELD_COORDS = {
-    "date":                 {"x": 121, "y": 748, "max_width": 150, "font_size": 11, "font_weight": "Helvetica-Bold"},
-    "ojt_timing_start":     {"x": 384, "y": 748, "max_width": 80,  "font_size": 11, "font_weight": "Helvetica-Bold"},
-    "ojt_timing_end":       {"x": 480, "y": 748, "max_width": 80,  "font_size": 11, "font_weight": "Helvetica-Bold"},
-    "department":           {"x": 150, "y": 718, "max_width": 150, "font_size": 11, "font_weight": "Helvetica-Bold"},
-    "designation":          {"x": 404, "y": 718, "max_width": 150, "font_size": 11, "font_weight": "Helvetica-Bold"},
+    "date":                 {"x": 121, "y": 748, "max_width": 150, "font_size": 11, "font_weight": "Times-Roman"},
+    "ojt_timing_start":     {"x": 384, "y": 748, "max_width": 80,  "font_size": 11, "font_weight": "Times-Roman"},
+    "ojt_timing_end":       {"x": 480, "y": 748, "max_width": 80,  "font_size": 11, "font_weight": "Times-Roman"},
+    "department":           {"x": 150, "y": 718, "max_width": 150, "font_size": 11, "font_weight": "Times-Roman"},
+    "designation":          {"x": 404, "y": 718, "max_width": 150, "font_size": 11, "font_weight": "Times-Roman"},
     
     # 5 Main boxes - large font, comfortable line height, bullet points
     "my_space":             {"x": 52,  "y": 650, "max_width": 490, "font_size": 10.5, "line_height": 15, "max_lines": 5},
@@ -28,15 +28,15 @@ FIELD_COORDS = {
 
 # Precise coordinates for Page 3 (Learner's Details)
 LEARNER_COORDS = {
-    "learner_name":          {"x": 165, "y": 283.0, "max_width": 330, "font_size": 10.5, "font": "Helvetica-Bold"},
-    "registration_no":       {"x": 165, "y": 253.0, "max_width": 145, "font_size": 10.5, "font": "Helvetica-Bold"},
-    "start_date":            {"x": 372, "y": 253.0, "max_width": 124, "font_size": 10.5, "font": "Helvetica-Bold"},
-    "program_name":          {"x": 162, "y": 222.9, "max_width": 330, "font_size": 9.5,  "font": "Helvetica-Bold"},
-    "semester":              {"x": 134, "y": 192.7, "max_width": 66,  "font_size": 10.0, "font": "Helvetica-Bold"},
-    "location":              {"x": 254, "y": 192.7, "max_width": 240, "font_size": 9.5,  "font": "Helvetica-Bold"},
-    "industry_partner_name": {"x": 196, "y": 162.6, "max_width": 300, "font_size": 10.0, "font": "Helvetica-Bold"},
-    "phone_no":              {"x": 120, "y": 81.7,  "max_width": 130, "font_size": 9.5,  "font": "Helvetica"},
-    "email_id":              {"x": 296, "y": 81.7,  "max_width": 160, "font_size": 9.5,  "font": "Helvetica"},
+    "learner_name":          {"x": 165, "y": 283.0, "max_width": 330, "font_size": 10.5, "font": "Times-Roman"},
+    "registration_no":       {"x": 165, "y": 253.0, "max_width": 145, "font_size": 10.5, "font": "Times-Roman"},
+    "start_date":            {"x": 372, "y": 253.0, "max_width": 124, "font_size": 10.5, "font": "Times-Roman"},
+    "program_name":          {"x": 162, "y": 222.9, "max_width": 330, "font_size": 9.5,  "font": "Times-Roman"},
+    "semester":              {"x": 134, "y": 192.7, "max_width": 66,  "font_size": 10.0, "font": "Times-Roman"},
+    "location":              {"x": 254, "y": 192.7, "max_width": 240, "font_size": 9.5,  "font": "Times-Roman"},
+    "industry_partner_name": {"x": 196, "y": 162.6, "max_width": 300, "font_size": 10.0, "font": "Times-Roman"},
+    "phone_no":              {"x": 120, "y": 81.7,  "max_width": 130, "font_size": 9.5,  "font": "Times-Roman"},
+    "email_id":              {"x": 296, "y": 81.7,  "max_width": 160, "font_size": 9.5,  "font": "Times-Roman"},
 }
 
 
@@ -115,7 +115,7 @@ def _build_journal_overlay_page(c_canvas, page_data: dict, page_width: float, pa
     ojt_timing_str = page_data.get("ojt_timing", "")
     timing_start, timing_end = parse_ojt_timing(ojt_timing_str)
 
-    # 1. Header fields (Single line, bold)
+    # 1. Header fields (Single line, regular Times New Roman)
     header_fields = {
         "date": page_data.get("date", ""),
         "ojt_timing_start": timing_start,
@@ -134,7 +134,7 @@ def _build_journal_overlay_page(c_canvas, page_data: dict, page_width: float, pa
         y = cfg["y"] * scale_y
         max_width = cfg["max_width"] * scale_x
         font_size = cfg["font_size"]
-        font_name = cfg.get("font_weight", "Helvetica-Bold")
+        font_name = cfg.get("font_weight", "Times-Roman")
 
         c_canvas.setFont(font_name, font_size)
         wrapped = simpleSplit(str(val), font_name, font_size, max_width)
@@ -155,7 +155,7 @@ def _build_journal_overlay_page(c_canvas, page_data: dict, page_width: float, pa
         font_size = cfg["font_size"]
         line_height = cfg["line_height"] * scale_y
         max_lines = cfg["max_lines"]
-        font_name = "Helvetica"
+        font_name = "Times-Roman"
 
         bullets = format_bullet_text(raw_val)
         wrapped_lines = _wrap_bullet_items(bullets, font_name, font_size, max_width, max_lines)

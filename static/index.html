@@ -11,24 +11,24 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg-base:        #08090d;
-      --bg-surface:     #0f1118;
-      --bg-elevated:    #161922;
-      --bg-highlight:   #1e222e;
-      --border-subtle:  rgba(255, 255, 255, 0.07);
-      --border-medium:  rgba(255, 255, 255, 0.12);
-      --border-focus:   #3b82f6;
-      --text-primary:   #f8fafc;
-      --text-secondary: #94a3b8;
-      --text-muted:     #64748b;
-      --accent:         #3b82f6;
-      --accent-hover:   #2563eb;
-      --accent-soft:    rgba(59, 130, 246, 0.12);
-      --accent-glow:    rgba(59, 130, 246, 0.25);
-      --success:        #10b981;
-      --success-soft:   rgba(16, 185, 129, 0.12);
-      --error:          #f43f5e;
-      --error-soft:     rgba(244, 63, 94, 0.12);
+      --bg-base:        #09090b;
+      --bg-surface:     #111113;
+      --bg-elevated:    #18181b;
+      --bg-highlight:   #27272a;
+      --border-subtle:  rgba(255, 255, 255, 0.08);
+      --border-medium:  rgba(255, 255, 255, 0.14);
+      --border-focus:   #a1a1aa;
+      --text-primary:   #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted:     #71717a;
+      --accent:         #fafafa;
+      --accent-hover:   #ffffff;
+      --accent-soft:    rgba(255, 255, 255, 0.07);
+      --accent-glow:    rgba(255, 255, 255, 0.12);
+      --success:        #d4d4d8;
+      --success-soft:   rgba(255, 255, 255, 0.07);
+      --error:          #e4e4e7;
+      --error-soft:     rgba(255, 255, 255, 0.06);
       --radius-sm:      6px;
       --radius-md:      10px;
       --radius-lg:      16px;
@@ -36,7 +36,7 @@
       --font-mono:      'JetBrains Mono', monospace;
     }
 
-    ::selection { background: var(--accent); color: #ffffff; }
+    ::selection { background: #fafafa; color: #09090b; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 999px; }
@@ -45,7 +45,7 @@
     body {
       background-color: var(--bg-base);
       background-image: 
-        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(59, 130, 246, 0.08), transparent),
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(255, 255, 255, 0.04), transparent),
         linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
       background-size: 100% 100%, 36px 36px, 36px 36px;
@@ -57,13 +57,13 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      caret-color: var(--accent);
+      caret-color: var(--text-primary);
       -webkit-font-smoothing: antialiased;
     }
 
     header {
       width: 100%;
-      background: rgba(8, 9, 13, 0.85);
+      background: rgba(9, 9, 11, 0.85);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border-subtle);
@@ -79,10 +79,11 @@
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
       width: 32px; height: 32px;
-      background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+      background: linear-gradient(135deg, #27272a, #18181b);
+      border: 1px solid var(--border-medium);
       border-radius: var(--radius-sm);
       display: flex; align-items: center; justify-content: center;
-      color: white; box-shadow: 0 0 16px var(--accent-glow);
+      color: var(--text-primary);
     }
     .brand-title { font-size: 1rem; font-weight: 700; letter-spacing: -0.02em; }
     .brand-subtitle { font-size: 0.75rem; color: var(--text-muted); }
@@ -97,13 +98,13 @@
       color: var(--text-secondary);
     }
     .pill.accent {
-      background: var(--accent-soft);
-      border-color: rgba(59, 130, 246, 0.25);
-      color: #60a5fa;
+      background: var(--bg-elevated);
+      border-color: var(--border-medium);
+      color: var(--text-primary);
     }
     .pill-dot {
       width: 6px; height: 6px; border-radius: 50%;
-      background: var(--success); box-shadow: 0 0 8px var(--success);
+      background: #d4d4d8;
     }
 
     .app-container {
@@ -128,12 +129,12 @@
       font-size: 0.75rem; font-weight: 700;
     }
     .step-segment.active .step-num {
-      background: var(--accent); border-color: var(--accent);
-      color: #ffffff; box-shadow: 0 0 12px var(--accent-glow);
+      background: #fafafa; border-color: #fafafa;
+      color: #09090b;
     }
     .step-segment.done .step-num {
-      background: var(--accent-soft); border-color: var(--accent);
-      color: var(--accent);
+      background: var(--bg-highlight); border-color: var(--border-medium);
+      color: var(--text-primary);
     }
     .step-divider {
       width: 44px; height: 1px; background: var(--border-subtle); margin: 0 12px;
@@ -169,7 +170,7 @@
       border-top: 1px solid var(--border-subtle);
       font-size: 0.88rem;
       font-weight: 700;
-      color: #60a5fa;
+      color: var(--text-primary);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -242,10 +243,9 @@
       border: none; transition: all 0.15s ease; text-decoration: none;
     }
     .btn-primary {
-      background: var(--accent); color: #ffffff;
-      box-shadow: 0 0 16px var(--accent-glow);
+      background: #fafafa; color: #09090b;
     }
-    .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 4px 20px var(--accent-glow); }
+    .btn-primary:hover { background: #ffffff; box-shadow: 0 4px 16px rgba(255, 255, 255, 0.12); }
     .btn-secondary {
       background: var(--bg-elevated); color: var(--text-primary);
       border: 1px solid var(--border-medium);
@@ -317,7 +317,7 @@
     }
     .progress-fill {
       height: 100%; width: 0%;
-      background: linear-gradient(90deg, #2563eb, #60a5fa);
+      background: linear-gradient(90deg, #71717a, #fafafa);
       transition: width 0.3s ease;
     }
     .status-text { font-size: 0.9rem; color: var(--text-secondary); font-weight: 500; }
@@ -325,15 +325,112 @@
     .completion-panel { display: none; text-align: center; padding: 30px 10px; }
     .success-badge-icon {
       width: 56px; height: 56px; border-radius: 50%;
-      background: var(--success-soft); border: 1px solid rgba(16, 185, 129, 0.3);
-      color: var(--success); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px;
+      background: var(--bg-elevated); border: 1px solid var(--border-medium);
+      color: var(--text-primary); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px;
     }
 
     .alert-banner {
-      background: var(--error-soft); border: 1px solid rgba(244, 63, 94, 0.3);
-      color: #fda4af; padding: 12px 16px; border-radius: var(--radius-md);
+      background: var(--bg-elevated); border: 1px solid var(--border-medium);
+      color: var(--text-primary); padding: 12px 16px; border-radius: var(--radius-md);
       font-size: 0.84rem; margin-bottom: 20px; display: none;
     }
+
+    /* Info Tooltip (Circled i) */
+    .label-with-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .info-tooltip-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .info-icon-btn {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid var(--border-medium);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      font-family: var(--font-sans);
+      cursor: help;
+      padding: 0;
+      line-height: 1;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .info-icon-btn:hover,
+    .info-icon-btn:focus-visible {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+      background: var(--bg-highlight);
+      outline: none;
+    }
+    .info-popover {
+      position: absolute;
+      left: 0;
+      top: calc(100% + 8px);
+      width: 310px;
+      padding: 12px 14px;
+      background: #18181b;
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-md);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 400;
+      line-height: 1.5;
+      z-index: 60;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+      pointer-events: none;
+    }
+    .info-popover strong { color: var(--text-primary); font-weight: 600; }
+    .info-popover ul { margin: 6px 0 0 16px; display: flex; flex-direction: column; gap: 4px; }
+    .info-tooltip-wrap:hover .info-popover,
+    .info-tooltip-wrap:focus-within .info-popover {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    /* Checkbox row */
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.15s;
+    }
+    .checkbox-row:hover { border-color: var(--border-medium); }
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      padding: 0;
+      accent-color: #fafafa;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .checkbox-row-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .checkbox-row-title { font-size: 0.82rem; font-weight: 600; color: var(--text-primary); }
+    .checkbox-row-sub { font-size: 0.72rem; color: var(--text-muted); }
 
     @media (max-width: 640px) {
       .form-grid, .box-split, .details-body { grid-template-columns: 1fr; }
@@ -364,7 +461,7 @@
         Page 3 & Page 8+ Active
       </div>
       <div class="pill accent">
-        Skip Sundays • Pages 1,2,4–7 Untouched
+        Sundays Excluded • Pages 1,2,4–7 Untouched
       </div>
     </div>
   </header>
@@ -416,7 +513,20 @@
         <div class="form-grid">
           <div class="field-group col-span-2">
             <label class="field-label" for="github_url">
-              Repository Source (Public or Private)
+              <span class="label-with-info">
+                Repository Source (Public or Private)
+                <span class="info-tooltip-wrap">
+                  <button type="button" class="info-icon-btn" aria-label="Repository source information">i</button>
+                  <div class="info-popover" role="tooltip">
+                    <strong>Supported Repository Sources</strong>
+                    <ul>
+                      <li><strong>Local Directory:</strong> Enter a folder path (e.g. <code>/Users/name/project</code>) to read git history offline.</li>
+                      <li><strong>Public GitHub Repo:</strong> Paste any public <code>https://github.com/owner/repo</code> URL directly.</li>
+                      <li><strong>Private GitHub Repo:</strong> Requires a GitHub PAT (<code>GITHUB_TOKEN</code>) in <code>.env</code> or entered in Optional Settings below.</li>
+                    </ul>
+                  </div>
+                </span>
+              </span>
               <span class="field-hint">GitHub URL or local clone path</span>
             </label>
             <div class="input-wrap">
@@ -433,9 +543,19 @@
           <div class="field-group">
             <label class="field-label" for="end_date">
               Last Date
-              <span class="field-hint" id="day-calc-label">Sundays skipped</span>
+              <span class="field-hint" id="day-calc-label">Sat & Sun skipped</span>
             </label>
             <input type="date" id="end_date" value="2026-11-17" required />
+          </div>
+
+          <div class="field-group col-span-2">
+            <label class="checkbox-row" for="include_saturday">
+              <input type="checkbox" id="include_saturday" />
+              <span class="checkbox-row-text">
+                <span class="checkbox-row-title">Include Saturdays as working days</span>
+                <span class="checkbox-row-sub">Unchecked by default (Monday–Friday). Sundays are always excluded.</span>
+              </span>
+            </label>
           </div>
 
           <div class="field-group">
@@ -673,6 +793,7 @@
     const sourceBadge = document.getElementById('source-badge');
     const startDateInput = document.getElementById('start_date');
     const endDateInput = document.getElementById('end_date');
+    const includeSaturdayInput = document.getElementById('include_saturday');
     const dayCalcLabel = document.getElementById('day-calc-label');
     const setupForm = document.getElementById('setup-form');
     const synthesizeBtn = document.getElementById('synthesize-btn');
@@ -685,10 +806,10 @@
       sourceBadge.style.display = 'block';
       if (val.startsWith('/') || val.startsWith('./') || val.startsWith('../') || val.includes(':\\')) {
         sourceBadge.textContent = 'LOCAL CLONE';
-        sourceBadge.style.color = '#34d399';
+        sourceBadge.style.color = '#e4e4e7';
       } else if (val.includes('github.com')) {
         sourceBadge.textContent = 'GITHUB REMOTE';
-        sourceBadge.style.color = '#60a5fa';
+        sourceBadge.style.color = '#d4d4d8';
       } else {
         sourceBadge.textContent = 'SOURCE';
         sourceBadge.style.color = '#a1a1aa';
@@ -697,6 +818,8 @@
     githubUrlInput.dispatchEvent(new Event('input'));
 
     function updateWorkingDaysLabel() {
+      const includeSat = includeSaturdayInput.checked;
+      const skipText = includeSat ? 'Sundays skipped' : 'Sat & Sun skipped';
       if (startDateInput.value && endDateInput.value) {
         const start = new Date(startDateInput.value);
         const end = new Date(endDateInput.value);
@@ -704,19 +827,21 @@
           let count = 0;
           let cur = new Date(start);
           while (cur <= end) {
-            if (cur.getDay() !== 0) count++;
-            cur.setDate(cur.getDate() + 1);
+            const day = cur.getUTCDay();
+            if (day !== 0 && (includeSat || day !== 6)) count++;
+            cur.setUTCDate(cur.getUTCDate() + 1);
           }
-          dayCalcLabel.textContent = `${count} working days (Sundays skipped)`;
-          dayCalcLabel.style.color = '#60a5fa';
+          dayCalcLabel.textContent = `${count} working days (${skipText})`;
+          dayCalcLabel.style.color = '#d4d4d8';
           return;
         }
       }
-      dayCalcLabel.textContent = 'Sundays skipped';
+      dayCalcLabel.textContent = skipText;
       dayCalcLabel.style.color = 'var(--text-muted)';
     }
     startDateInput.addEventListener('change', updateWorkingDaysLabel);
     endDateInput.addEventListener('change', updateWorkingDaysLabel);
+    includeSaturdayInput.addEventListener('change', updateWorkingDaysLabel);
     updateWorkingDaysLabel();
 
     // Dropzone
@@ -727,13 +852,13 @@
       e.preventDefault(); dropzone.classList.remove('drag-active');
       if (e.dataTransfer.files.length) {
         customPdfFile = e.dataTransfer.files[0];
-        dropzoneLabel.innerHTML = `✓ ${customPdfFile.name} <span style="font-size:0.75rem; color:#10b981;">(${(customPdfFile.size/1024/1024).toFixed(1)} MB)</span>`;
+        dropzoneLabel.innerHTML = `✓ ${customPdfFile.name} <span style="font-size:0.75rem; color:#d4d4d8;">(${(customPdfFile.size/1024/1024).toFixed(1)} MB)</span>`;
       }
     });
     pdfInput.addEventListener('change', () => {
       if (pdfInput.files.length) {
         customPdfFile = pdfInput.files[0];
-        dropzoneLabel.innerHTML = `✓ ${customPdfFile.name} <span style="font-size:0.75rem; color:#10b981;">(${(customPdfFile.size/1024/1024).toFixed(1)} MB)</span>`;
+        dropzoneLabel.innerHTML = `✓ ${customPdfFile.name} <span style="font-size:0.75rem; color:#d4d4d8;">(${(customPdfFile.size/1024/1024).toFixed(1)} MB)</span>`;
       }
     });
 
@@ -785,6 +910,7 @@
 
       // Optional Filters
       formData.append('author_filter', document.getElementById('author_filter').value.trim());
+      formData.append('include_saturday', includeSaturdayInput.checked ? 'true' : 'false');
       formData.append('gemini_api_key', document.getElementById('gemini_api_key').value.trim());
       formData.append('github_token', document.getElementById('github_token').value.trim());
 

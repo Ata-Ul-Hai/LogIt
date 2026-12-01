@@ -7,7 +7,7 @@
 
 An enterprise-grade, privacy-centric **Daily Activity Journal (OJL / OJT) PDF Auto-Filler**. 
 
-Point the engine to your **GitHub repository** (or local clone on disk) and specify your internship dates: it analyzes the repository's **commit history, modified file paths, and architecture**, synthesizes authentic daily engineering activity logs (skipping all Sundays), preserves the introductory handbook pages (Pages 1–7) completely untouched, and writes Day 1 directly onto **Page 8** using a high-performance vector PDF overlay.
+Point the engine to your **GitHub repository** (or local clone on disk) and specify your internship dates: it analyzes the repository's **commit history, modified file paths, and architecture**, synthesizes authentic daily engineering activity logs (skipping all Saturdays and Sundays), preserves the introductory handbook pages (Pages 1–7) completely untouched, and writes Day 1 directly onto **Page 8** using a high-performance vector PDF overlay.
 
 ---
 
@@ -17,7 +17,7 @@ Point the engine to your **GitHub repository** (or local clone on disk) and spec
 flowchart TD
     A["Repository Source<br>(GitHub URL or Local Clone)"] --> B["Git Context Extractor<br>(github_helper.py)"]
     B -->|"Extracts Commits, Bodies & Modified Files"| C["Chronological Day Mapper<br>(main.py)"]
-    C -->|"Calculates Working Days (Sundays Skipped)"| D["Anti-Boilerplate Synthesis Engine<br>(gemini_helper.py)"]
+    C -->|"Calculates Working Days (Weekends Skipped)"| D["Anti-Boilerplate Synthesis Engine<br>(gemini_helper.py)"]
     
     subgraph "Synthesis & Quality Assurance"
         D --> E["Gemini 2.5/3.8 Flash Batch Generator"]
@@ -48,7 +48,7 @@ This project was originally inspired by `vishnums2k5/OJL-Maker`, but has been al
 | **Input Workflow** | Requires typing/pasting manual Markdown for 60–90 days by hand. | **100% Automated from Git**: Reads commits and modified files directly. |
 | **Private Repositories** | No support for private repos. | **Dual Support**: Works with GitHub Personal Access Tokens (PAT) and offline local folders (`/path/to/repo`). |
 | **Handbook Integrity** | Overwrote student profile data onto Page 3, breaking template layout. | **Strictly Untouched**: Pages 1–7 remain 100% pristine. Day 1 starts on **Page 8**. |
-| **Sunday Handling** | Manual date math or fragile string inputs. | **Automatic**: Calculates active working dates between start & end, automatically skipping Sundays. |
+| **Weekend Handling** | Manual date math or fragile string inputs. | **Automatic**: Calculates active working dates between start & end, automatically skipping Saturdays and Sundays. |
 | **PDF File Size** | Used `copy.deepcopy`, causing PDF file bloat to **1.1+ GB**. | **Stream Optimization**: Preserves shared PDF indirect objects, producing a compact **~60 MB** file. |
 | **Writing Quality** | Formulaic, repetitive AI resume-speak ("Focused on enhancing...", "Successfully implemented..."). | **Anti-Boilerplate Engine**: Banned cliché registry, active developer voice, and concrete file references. |
 | **UI Design** | Basic template form. | **Production-grade dark mode UI** built with the Impeccable design system. |
@@ -126,7 +126,7 @@ Open **http://localhost:8000** in your browser.
 
 1. **Enter Repository & Date Range**:
    - Provide your **GitHub URL** or **Local Directory Path** (e.g., `/Users/username/Developer/my-project`).
-   - Select your **First Date (Day 1)** and **Last Date**. The UI automatically displays the active working days count (Sundays excluded).
+   - Select your **First Date (Day 1)** and **Last Date**. The UI automatically displays the active working days count (Saturdays & Sundays excluded).
    - Enter your **OJL Timing**, **Department**, and **Designation** once (automatically stamped across all pages).
 2. **Synthesize**:
    - Click **Synthesize Daily Activities**. The engine extracts commits, builds progressive milestones, and runs the anti-boilerplate linter.

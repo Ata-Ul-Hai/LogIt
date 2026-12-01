@@ -81,13 +81,14 @@ def cleanup_old_tasks():
         task_timestamps.pop(tid, None)
 
 
-def get_working_days(start_dt: datetime, end_dt: datetime, skip_sundays: bool = True) -> list:
-    """Return working days list (YYYY-MM-DD) between start and end, skipping Sundays."""
+def get_working_days(start_dt: datetime, end_dt: datetime, include_saturday: bool = False) -> list:
+    """Return working days list (YYYY-MM-DD) between start and end, always skipping Sundays and optionally Saturdays."""
     days = []
     curr = start_dt.date()
     end_date = end_dt.date()
     while curr <= end_date:
-        if skip_sundays and curr.weekday() == 6:
+        wd = curr.weekday()
+        if wd == 6 or (not include_saturday and wd == 5):
             curr += timedelta(days=1)
             continue
         days.append(curr.strftime("%Y-%m-%d"))
@@ -338,6 +339,7 @@ async def generate_from_github(
     phone_no: str = Form(default=""),
     email_id: str = Form(default=""),
     author_filter: str = Form(default=""),
+    include_saturday: bool = Form(default=False),
     gemini_api_key: str = Form(default=""),
     github_token: str = Form(default=""),
     pdf_file: UploadFile = File(default=None),
@@ -350,10 +352,10 @@ async def generate_from_github(
         if end_dt < start_dt:
             return JSONResponse(status_code=400, content={"error": "End date must be on or after Start date."})
 
-        # Calculate working days skipping all Sundays
-        working_days = get_working_days(start_dt, end_dt, skip_sundays=True)
+        # Calculate working days (Sundays always skipped; Saturdays skipped unless include_saturday is True)
+        working_days = get_working_days(start_dt, end_dt, include_saturday=include_saturday)
         if not working_days:
-            return JSONResponse(status_code=400, content={"error": "No working days found (all dates were Sundays or invalid range)."})
+            return JSONResponse(status_code=400, content={"error": "No working days found (all dates were excluded or invalid range)."})
 
         # Get PDF Template
         pdf_bytes = None
