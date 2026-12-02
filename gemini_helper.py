@@ -195,8 +195,55 @@ def generate_progressive_day_offline(day_num: int, date_str: str, day_commits: l
 # 🚀 PROGRESSIVE DEDUPED GENERATOR WITH STRICT ANTI-BOILERPLATE PROMPT
 # ─────────────────────────────────────────────────────────────────────────────
 
-def _generate_gemini_batch(client, repo_name: str, readme: str, batch_commits_summary: list, batch_days: list, b_start: int, total_days: int) -> list:
-    """Generate a batch of days using a strict anti-boilerplate prompt."""
+def _build_genai_clients(api_key: str = None) -> list:
+    """
+    Build ordered list of (label, client, model_name) candidates:
+    1. Vertex AI (primary) using VERTEXAI_PROJECT, VERTEXAI_LOCATION, DEFAULT_MODEL
+    2. Gemini API Key (fallback) using api_key or GEMINI_API_KEY
+    """
+    from google import genai
+
+    candidates = []
+
+    vertex_project = os.environ.get("VERTEXAI_PROJECT", "").strip()
+    vertex_location = os.environ.get("VERTEXAI_LOCATION", "global").strip() or "global"
+    default_model = os.environ.get("DEFAULT_MODEL", "vertex_ai/gemini-3.8-flash").strip()
+    vertex_model = default_model.replace("vertex_ai/", "") if default_model else "gemini-3.8-flash"
+
+    if vertex_project:
+        try:
+            v_client = genai.Client(vertexai=True, project=vertex_project, location=vertex_location)
+            candidates.append(("Vertex AI", v_client, vertex_model))
+        except Exception as e:
+            print(f"[Vertex AI] Failed to initialize client: {e}")
+
+    effective_api_key = (api_key or "").strip() or os.environ.get("GEMINI_API_KEY", "").strip()
+    if effective_api_key:
+        try:
+            g_client = genai.Client(api_key=effective_api_key)
+            candidates.append(("Gemini API", g_client, "gemini-2.5-flash"))
+        except Exception as e:
+            print(f"[Gemini API] Failed to initialize fallback client: {e}")
+
+    return candidates
+
+
+def _build_generate_config(model_name: str):
+    """Build GenerateContentConfig with JSON output and REASONING_EFFORT for Gemini 3.x models."""
+    from google.genai import types
+
+    effort = os.environ.get("REASONING_EFFORT", "low").strip().upper()
+    valid_levels = {"MINIMAL", "LOW", "MEDIUM", "HIGH"}
+
+    kwargs = {"response_mime_type": "application/json"}
+    if "gemini-3" in model_name and effort in valid_levels:
+        kwargs["thinking_config"] = types.ThinkingConfig(thinking_level=effort)
+
+    return types.GenerateContentConfig(**kwargs)
+
+
+def _generate_gemini_batch(clients: list, repo_name: str, readme: str, batch_commits_summary: list, batch_days: list, b_start: int, total_days: int) -> list:
+    """Generate a batch of days using Vertex AI first, falling back to Gemini API key."""
     commits_prompt_text = "\n".join(batch_commits_summary)
 
     prompt = f"""
@@ -245,35 +292,42 @@ JSON Format:
   }}
 ]
 """
-    for attempt in range(3):
-        try:
-            active_model = "gemini-2.5-flash" if attempt == 0 else "gemini-3.8-flash"
-            resp = client.models.generate_content(
-                model=active_model,
-                contents=prompt,
-                config={"response_mime_type": "application/json"}
-            )
-            batch_data = json.loads(resp.text.strip())
-            if isinstance(batch_data, list) and len(batch_data) == len(batch_days):
-                for idx, item in enumerate(batch_data):
-                    current_day = b_start + idx + 1
-                    item["day"] = current_day
-                    raw_date = batch_days[idx]
-                    item["raw_date"] = raw_date
-                    item["date"] = format_date_ordinal(raw_date)
-                    for f in ["my_space", "tasks_carried_out", "key_learnings", "tools_used", "special_achievements"]:
-                        item[f] = "\n".join(clean_bullet_list(item.get(f, "")))
-                return batch_data
-        except Exception as err:
-            print(f"[Gemini] Attempt {attempt + 1} failed for days {b_start + 1}-{b_start + len(batch_days)}: {err}")
-            time.sleep(2 * (attempt + 1))
+    for label, client, primary_model in clients:
+        models_to_try = [primary_model]
+        if label == "Gemini API" and "gemini-3.8-flash" not in models_to_try:
+            models_to_try.append("gemini-3.8-flash")
 
-    raise ValueError("Gemini batch generation exhausted retries")
+        for attempt, active_model in enumerate(models_to_try):
+            try:
+                config = _build_generate_config(active_model)
+                resp = client.models.generate_content(
+                    model=active_model,
+                    contents=prompt,
+                    config=config,
+                )
+                batch_data = json.loads(resp.text.strip())
+                if isinstance(batch_data, list) and len(batch_data) == len(batch_days):
+                    for idx, item in enumerate(batch_data):
+                        current_day = b_start + idx + 1
+                        item["day"] = current_day
+                        raw_date = batch_days[idx]
+                        item["raw_date"] = raw_date
+                        item["date"] = format_date_ordinal(raw_date)
+                        for f in ["my_space", "tasks_carried_out", "key_learnings", "tools_used", "special_achievements"]:
+                            item[f] = "\n".join(clean_bullet_list(item.get(f, "")))
+                    return batch_data
+            except Exception as err:
+                print(f"[{label}] ({active_model}) failed for days {b_start + 1}-{b_start + len(batch_days)}: {err}")
+                if attempt + 1 < len(models_to_try):
+                    time.sleep(1.5)
+
+    raise ValueError("All Vertex AI and Gemini API attempts exhausted")
 
 
 def generate_all_days_progressive(api_key: str, repo_name: str, readme: str, commits: list, working_days: list) -> list:
     """
     Generate progressive, natural, non-repetitive journal entries for all working days.
+    Uses Vertex AI as primary provider and Gemini API key as fallback.
     """
     total_days = len(working_days)
     if total_days == 0:
@@ -293,14 +347,13 @@ def generate_all_days_progressive(api_key: str, repo_name: str, readme: str, com
 
     all_entries = []
 
-    # 1. Try Gemini with anti-boilerplate guidelines
-    if api_key:
+    # 1. Try Vertex AI (primary) -> Gemini API key (fallback)
+    clients = _build_genai_clients(api_key)
+    if clients:
         try:
-            from google import genai
-            client = genai.Client(api_key=api_key)
-
             batch_size = 8
-            print(f"[Gemini] Generating {total_days} authentic days in batches of {batch_size}...")
+            provider_chain = " -> ".join(f"{lbl}({mdl})" for lbl, _, mdl in clients)
+            print(f"[LLM] Generating {total_days} authentic days in batches of {batch_size} via {provider_chain}...")
 
             for b_start in range(0, total_days, batch_size):
                 b_end = min(b_start + batch_size, total_days)
@@ -322,9 +375,9 @@ def generate_all_days_progressive(api_key: str, repo_name: str, readme: str, com
                     batch_commits_summary.append(summary_line)
 
                 try:
-                    batch_result = _generate_gemini_batch(client, repo_name, readme, batch_commits_summary, batch_days, b_start, total_days)
+                    batch_result = _generate_gemini_batch(clients, repo_name, readme, batch_commits_summary, batch_days, b_start, total_days)
                     all_entries.extend(batch_result)
-                    print(f"[Gemini] Successfully generated Days {b_start + 1} to {b_end}")
+                    print(f"[LLM] Successfully generated Days {b_start + 1} to {b_end}")
                 except Exception as b_err:
                     print(f"[Fallback] Batch Days {b_start + 1} to {b_end} fell back to offline generator: {b_err}")
                     for idx in range(len(batch_days)):
@@ -338,7 +391,7 @@ def generate_all_days_progressive(api_key: str, repo_name: str, readme: str, com
                 return humanize_and_deduplicate_entries(all_entries)
 
         except Exception as e:
-            print(f"[Gemini] General error: {e}. Falling back to offline generator.")
+            print(f"[LLM] General error: {e}. Falling back to offline generator.")
 
     # 2. Offline fallback (dynamic per-day synthesis)
     print(f"[Offline] Generating all {total_days} days progressively...")

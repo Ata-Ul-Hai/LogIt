@@ -818,6 +818,7 @@
     githubUrlInput.dispatchEvent(new Event('input'));
 
     function updateWorkingDaysLabel() {
+      const MAX_DAYS = 75;
       const includeSat = includeSaturdayInput.checked;
       const skipText = includeSat ? 'Sundays skipped' : 'Sat & Sun skipped';
       if (startDateInput.value && endDateInput.value) {
@@ -825,13 +826,25 @@
         const end = new Date(endDateInput.value);
         if (end >= start) {
           let count = 0;
+          let satCount = 0;
           let cur = new Date(start);
           while (cur <= end) {
             const day = cur.getUTCDay();
-            if (day !== 0 && (includeSat || day !== 6)) count++;
+            if (day !== 0 && (includeSat || day !== 6)) {
+              count++;
+              if (day === 6 && cur.getTime() !== start.getTime() && cur.getTime() !== end.getTime()) {
+                satCount++;
+              }
+            }
             cur.setUTCDate(cur.getUTCDate() + 1);
           }
-          dayCalcLabel.textContent = `${count} working days (${skipText})`;
+          if (count > MAX_DAYS) {
+            const excess = count - MAX_DAYS;
+            const satSkipped = Math.min(excess, satCount);
+            dayCalcLabel.textContent = `${MAX_DAYS} working days (capped at 75; ${satSkipped} Sat trimmed)`;
+          } else {
+            dayCalcLabel.textContent = `${count} working days (${skipText})`;
+          }
           dayCalcLabel.style.color = '#d4d4d8';
           return;
         }

@@ -81,8 +81,26 @@ def cleanup_old_tasks():
         task_timestamps.pop(tid, None)
 
 
-def get_working_days(start_dt: datetime, end_dt: datetime, include_saturday: bool = False) -> list:
-    """Return working days list (YYYY-MM-DD) between start and end, always skipping Sundays and optionally Saturdays."""
+MAX_JOURNAL_DAYS = 75
+
+
+def _pick_evenly_spaced_indices(total: int, count_to_pick: int) -> set:
+    """Pick `count_to_pick` evenly spaced indices from range(total)."""
+    if count_to_pick <= 0 or total <= 0:
+        return set()
+    if count_to_pick >= total:
+        return set(range(total))
+    return {int((i + 0.5) * total / count_to_pick) for i in range(count_to_pick)}
+
+
+def get_working_days(start_dt: datetime, end_dt: datetime, include_saturday: bool = False, max_days: int = MAX_JOURNAL_DAYS) -> list:
+    """
+    Return working days list (YYYY-MM-DD) between start and end:
+    - Sundays are always excluded.
+    - Saturdays are excluded unless include_saturday is True.
+    - Capped at `max_days` (75): if exceeding `max_days`, evenly drops Saturdays first
+      (preserving start and end dates), then intermediate days if still over `max_days`.
+    """
     days = []
     curr = start_dt.date()
     end_date = end_dt.date()
@@ -91,9 +109,33 @@ def get_working_days(start_dt: datetime, end_dt: datetime, include_saturday: boo
         if wd == 6 or (not include_saturday and wd == 5):
             curr += timedelta(days=1)
             continue
-        days.append(curr.strftime("%Y-%m-%d"))
+        days.append(curr)
         curr += timedelta(days=1)
-    return days
+
+    if len(days) > max_days:
+        excess = len(days) - max_days
+        # First, try dropping Saturdays (never drop the first or last date)
+        droppable_sat_indices = [
+            idx for idx in range(1, len(days) - 1) if days[idx].weekday() == 5
+        ]
+        if droppable_sat_indices:
+            sat_to_drop = min(excess, len(droppable_sat_indices))
+            picked = _pick_evenly_spaced_indices(len(droppable_sat_indices), sat_to_drop)
+            drop_indices = {droppable_sat_indices[i] for i in picked}
+            days = [d for idx, d in enumerate(days) if idx not in drop_indices]
+
+        # If still over max_days (e.g. very long range), evenly drop intermediate days
+        # while strictly keeping first and last dates
+        if len(days) > max_days and max_days >= 2:
+            interior = days[1:-1]
+            keep_interior_count = max_days - 2
+            drop_interior_count = len(interior) - keep_interior_count
+            drop_picked = _pick_evenly_spaced_indices(len(interior), drop_interior_count)
+            days = [days[0]] + [d for i, d in enumerate(interior) if i not in drop_picked] + [days[-1]]
+        elif len(days) > max_days:
+            days = days[:max_days]
+
+    return [d.strftime("%Y-%m-%d") for d in days]
 
 
 def find_input_pdf() -> tuple:

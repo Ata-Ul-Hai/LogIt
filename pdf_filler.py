@@ -83,7 +83,7 @@ def _wrap_bullet_items(items: list, font_name: str, font_size: float, max_width:
 
 
 def _build_learner_details_overlay_page(c_canvas, learner_details: dict, page_width: float, page_height: float):
-    """Draw all Page 3 fields onto the reportlab canvas with sub-pixel alignment."""
+    """Draw all Page 3 fields onto the reportlab canvas with clean underline clearance and 2-line wrapping."""
     if not learner_details:
         return
 
@@ -100,11 +100,22 @@ def _build_learner_details_overlay_page(c_canvas, learner_details: dict, page_wi
         font_size = cfg["font_size"]
         max_width = cfg["max_width"] * scale_x
         x = cfg["x"] * scale_x
-        y = cfg["y"] * scale_y
+        # Lift baseline slightly above the underline (~1-2px breathing room)
+        y_base = (cfg["y"] + 2.0) * scale_y
+
+        wrapped = simpleSplit(val_str, font_name, font_size, max_width)
+        # If even 2 lines overflow at default font_size, step down slightly so nothing is truncated
+        while len(wrapped) > 2 and font_size > 7.5:
+            font_size -= 0.5
+            wrapped = simpleSplit(val_str, font_name, font_size, max_width)
 
         c_canvas.setFont(font_name, font_size)
-        wrapped = simpleSplit(val_str, font_name, font_size, max_width)
-        c_canvas.drawString(x, y, wrapped[0] if wrapped else val_str)
+        if len(wrapped) <= 1:
+            c_canvas.drawString(x, y_base, wrapped[0] if wrapped else val_str)
+        else:
+            line_gap = (font_size + 1.5) * scale_y
+            c_canvas.drawString(x, y_base + line_gap, wrapped[0])
+            c_canvas.drawString(x, y_base, wrapped[1])
 
 
 def _build_journal_overlay_page(c_canvas, page_data: dict, page_width: float, page_height: float):
@@ -172,18 +183,23 @@ def fill_pdf_with_overlay(
     pages_data: list,
     learner_details: dict = None,
     journal_start_page: int = 8,
+    max_journal_days: int = 75,
 ) -> bytes:
     """
     Fill the PDF template with:
     - Learner details on Page 3 (index 2)
     - Untouched pages on 1, 2, 4, 5, 6, 7
-    - Daily journal entries starting on Page 8 (Day 1)
+    - Daily journal entries starting on Page 8 (Day 1) up to Page 82 (Day 75)
+    - Everything after Page 82 is ignored completely
     """
+    pages_data = (pages_data or [])[:max_journal_days]
+
     original_reader = PyPDF2.PdfReader(io.BytesIO(pdf_bytes))
     num_template_pages = len(original_reader.pages)
 
-    journal_start_idx = max(0, journal_start_page - 1)
-    total_needed_pages = journal_start_idx + len(pages_data)
+    journal_start_idx = max(0, journal_start_page - 1)  # 7 (Page 8)
+    journal_end_idx = journal_start_idx + len(pages_data)  # Max 7 + 75 = 82 (Page 82 is index 81)
+    total_needed_pages = journal_end_idx
     num_output_pages = max(num_template_pages, total_needed_pages)
 
     ref_page = original_reader.pages[min(journal_start_idx, num_template_pages - 1)]
@@ -199,11 +215,10 @@ def fill_pdf_with_overlay(
         if page_idx == 2 and learner_details:
             _build_learner_details_overlay_page(c, learner_details, page_width, page_height)
 
-        # Page 8+ (0-indexed 7+): Fill Daily Journal Entries
-        elif page_idx >= journal_start_idx:
+        # Page 8..82 (0-indexed 7..81): Fill Daily Journal Entries (Days 1..75)
+        elif journal_start_idx <= page_idx < journal_end_idx:
             day_idx = page_idx - journal_start_idx
-            if day_idx < len(pages_data):
-                _build_journal_overlay_page(c, pages_data[day_idx], page_width, page_height)
+            _build_journal_overlay_page(c, pages_data[day_idx], page_width, page_height)
 
         c.showPage()
 
@@ -211,7 +226,7 @@ def fill_pdf_with_overlay(
     overlay_buffer.seek(0)
     overlay_reader = PyPDF2.PdfReader(overlay_buffer)
 
-    # 2. Merge overlay with template pages
+    # 2. Merge overlay with template pages (ignore everything after Page 82)
     writer = PyPDF2.PdfWriter()
 
     for page_idx in range(num_output_pages):
@@ -221,8 +236,8 @@ def fill_pdf_with_overlay(
             extra_reader = PyPDF2.PdfReader(io.BytesIO(pdf_bytes))
             base_page = extra_reader.pages[min(journal_start_idx, num_template_pages - 1)]
 
-        # Merge overlay if it contains drawn text
-        if (page_idx == 2 and learner_details) or (page_idx >= journal_start_idx):
+        # Merge overlay ONLY on Page 3 (learner details) or Pages 8..82 (Days 1..75)
+        if (page_idx == 2 and learner_details) or (journal_start_idx <= page_idx < journal_end_idx):
             if page_idx < len(overlay_reader.pages):
                 base_page.merge_page(overlay_reader.pages[page_idx])
 
